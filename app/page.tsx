@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Download, Code, FileCode, Eye, X, Clipboard, ChevronDown } from "lucide-react"
+import { Download, Code, FileCode, FileDown, Eye, X, Clipboard, ChevronDown } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
 export default function HtmlConverterPage() {
@@ -105,6 +105,51 @@ export default function HtmlConverterPage() {
         variant: "destructive",
       })
     }
+  }
+
+  const handleDownloadPdf = () => {
+    if (!htmlCode.trim()) {
+      toast({
+        title: "خطا",
+        description: "لطفاً ابتدا کد HTML را وارد کنید",
+        duration: 4000,
+        variant: "destructive",
+      })
+      return
+    }
+
+    const printWindow = window.open("", "_blank")
+
+    if (!printWindow) {
+      toast({
+        title: "خطا",
+        description: "پنجره خروجی باز نشد. لطفاً اجازه باز شدن پنجره‌های جدید را فعال کنید",
+        duration: 5000,
+        variant: "destructive",
+      })
+      return
+    }
+
+    printWindow.document.open()
+    printWindow.document.write(htmlCode)
+    printWindow.document.close()
+
+    const openPrintDialog = () => {
+      printWindow.focus()
+      printWindow.print()
+    }
+
+    if (printWindow.document.readyState === "complete") {
+      window.setTimeout(openPrintDialog, 300)
+    } else {
+      printWindow.addEventListener("load", () => window.setTimeout(openPrintDialog, 300), { once: true })
+    }
+
+    toast({
+      title: "خروجی PDF آماده است",
+      description: "در پنجره چاپ، گزینه «ذخیره به‌صورت PDF» را انتخاب کنید",
+      duration: 5000,
+    })
   }
 
   const handlePreview = () => {
@@ -241,13 +286,24 @@ export default function HtmlConverterPage() {
             )}
 
             <div ref={ctaRef} className="space-y-4 pt-2">
-              <Button
-                onClick={handleDownload}
-                className="w-full gap-3 bg-black text-white hover:bg-gray-900 h-14 text-lg font-bold shadow-[0_8px_30px_rgba(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgba(0,0,0,0.16)] transition-all duration-200 rounded-full"
-              >
-                <Download className="w-5 h-5" strokeWidth={2.5} />
-                دانلود فایل HTML
-              </Button>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Button
+                  onClick={handleDownload}
+                  className="w-full gap-3 bg-black text-white hover:bg-gray-900 h-14 text-lg font-bold shadow-[0_8px_30px_rgba(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgba(0,0,0,0.16)] transition-all duration-200 rounded-full"
+                >
+                  <Download className="w-5 h-5" strokeWidth={2.5} />
+                  دانلود فایل HTML
+                </Button>
+
+                <Button
+                  onClick={handleDownloadPdf}
+                  variant="outline"
+                  className="w-full gap-3 bg-white text-black hover:bg-black hover:text-white h-14 text-lg font-bold border-2 border-black shadow-[0_8px_30px_rgba(0,0,0,0.12)] hover:shadow-[0_12px_40px_rgba(0,0,0,0.16)] transition-all duration-200 rounded-full"
+                >
+                  <FileDown className="w-5 h-5" strokeWidth={2.5} />
+                  خروجی PDF
+                </Button>
+              </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <Button
